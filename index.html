@@ -17,8 +17,13 @@
 </head>
 <body>
 
-    <!-- ===== EKRAN: prijava (vidi se dok Firebase ne proveri ko si) ===== -->
-  <section id="ekran-prijava" class="ekran">
+    <!-- ===== EKRAN: učitavanje (samo naslov, dok Firebase ne proveri ko si) ===== -->
+  <section id="ekran-ucitavanje" class="ekran">
+    <h1>Trening tracker</h1>
+  </section>
+
+  <!-- ===== EKRAN: prijava (prikazuje se samo ako nisi prijavljen) ===== -->
+  <section id="ekran-prijava" class="ekran" hidden>
     <h1>Trening tracker</h1>
     <button id="dugme-prijava" class="dugme-glavno dugme-prijava">Prijavi se preko Google-a</button>
     <p id="prijava-poruka" class="mala-napomena"></p>

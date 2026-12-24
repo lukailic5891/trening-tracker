@@ -268,7 +268,7 @@ function prikazTermina({ termin, treninzi, iso, gotovo, ponovo }) {
     akcije.append(ukloni);
 
     if (iso <= danasIso()) { // čekirati se može tek od tog dana
-      const nisamStigao = dugme("Nisam stigao", "dugme-sporedno", async () => {
+      const nisamStigao = dugme("Propušten", "dugme-sporedno", async () => {
         await sacuvajTermin({ ...termin, status: "propusten" });
         await gotovo();
       });

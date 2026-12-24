@@ -63,3 +63,9 @@ pratiPrijavu((korisnik) => {
   }
   prikaziEkran("ekran-pocetni");
 });
+
+// ----- PWA: service worker omogućava instalaciju i rad bez interneta -----
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch((e) => console.error("Service worker:", e));
+}

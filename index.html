@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="sr" spellcheck="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trening tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- ===== EKRAN: prijava (vidi se dok Firebase ne proveri ko si) ===== -->
+  <section id="ekran-prijava" class="ekran">
+    <h1>Trening tracker</h1>
+    <button id="dugme-prijava" class="dugme-glavno dugme-prijava">Prijavi se preko Google-a</button>
+    <p id="prijava-poruka" class="mala-napomena"></p>
+  </section>
+
+  <!-- ===== EKRAN: početni ===== -->
+  <section id="ekran-pocetni" class="ekran" hidden>
+    <h1>Trening tracker</h1>
+    <div class="pocetni-dugmad">
+      <button id="dugme-treninzi" class="veliko-dugme">Treninzi</button>
+      <button id="dugme-kalendar" class="veliko-dugme">Kalendar</button>
+    </div>
+    <div class="korisnik">
+      <span id="korisnik-email"></span>
+      <button id="dugme-odjava" class="dugme-tekst">Odjavi se</button>
+    </div>
+  </section>
+
+  <!-- ===== EKRAN: treninzi ===== -->
+  <section id="ekran-treninzi" class="ekran" hidden>
+    <header class="zaglavlje">
+      <button class="dugme-nazad">← Nazad</button>
+      <h2>Treninzi</h2>
+      <button id="dugme-novi-trening" class="dugme-glavno">+ Novi trening</button>
+    </header>
+    <div id="lista-treninga" class="mreza"></div>
+  </section>
+
+  <!-- ===== EKRAN: kalendar (sledeći korak) ===== -->
+    <section id="ekran-kalendar" class="ekran" hidden>
+    <header class="zaglavlje">
+      <button class="dugme-nazad">← Nazad</button>
+      <h2>Kalendar</h2>
+      <button id="kalendar-danas" class="dugme-sporedno">Danas</button>
+    </header>
+
+    <div class="kalendar">
+      <div class="kalendar-kontrole">
+        <button id="kalendar-prethodni" class="dugme-sporedno" aria-label="Prethodni mesec">‹</button>
+        <h3 id="kalendar-naslov"></h3>
+        <button id="kalendar-sledeci" class="dugme-sporedno" aria-label="Sledeći mesec">›</button>
+      </div>
+      <div id="kalendar-mreza" class="kalendar-mreza"></div>
+    </div>
+  </section>
+
+  <!-- ===== PROZOR: novi trening (kao beležnica) ===== -->
+  <dialog id="dijalog-novi">
+    <form id="forma-trening" class="dijalog-telo">
+
+      <header class="beleska-zaglavlje">
+        <button type="button" id="dugme-otkazi" class="dugme-tekst" aria-label="Otkaži">
+          <span class="samo-veliki">Otkaži</span>
+          <svg class="samo-telefon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+
+        <h3 class="beleska-naslov">
+          <span id="novi-broj">Trening 1</span>
+          <span id="novi-crtica" hidden>–</span>
+          <input id="trening-naziv" type="text" autocomplete="off" aria-label="Naziv treninga" size="6" >
+        </h3>
+
+        <button type="submit" class="dugme-glavno">Sačuvaj</button>
+      </header>
+
+      <div class="beleska-telo">
+        <div id="zvezdice" class="zvezdice-kolona"></div>
+        <div id="trening-tekst-mesto"></div>
+        <div id="tagovi-izbor" class="tagovi-kolona"></div>
+      </div>
+
+    </form>
+  </dialog>
+
+  <!-- ===== PROZOR: detalji treninga ===== -->
+  <dialog id="dijalog-detalji">
+    <div class="dijalog-telo">
+      <div id="detalji-sadrzaj"></div>
+      <div class="dugmad-dole">
+          <button type="button" id="dugme-obrisi" class="dugme-obrisi" aria-label="Obriši trening">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+               stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        </button>
+        <button type="button" id="dugme-zatvori-detalje" class="dugme-sporedno">Zatvori</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dijalog-dan">
+    <div id="dan-sadrzaj" class="dijalog-telo"></div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

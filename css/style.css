@@ -1,6 +1,7 @@
 /* ===================== Osnova (svetla tema) ===================== */
 
 :root {
+  color-scheme: light;
   --pozadina: #e3e6ea;
   --kartica: #f4f5f7;
   --kartica-hover: #fbfbfc;

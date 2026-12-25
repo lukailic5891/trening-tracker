@@ -6,6 +6,7 @@ import { ucitajTreninge, sacuvajTrening, obrisiTrening, ucitajTermine } from "./
 import { el, zatvoriSaAnimacijom, zatvoriKlikomVan } from "./ui.js";
 import {
   TAGOVI, OSNOVNI_TAGOVI, naslovTreninga, tekstTreninga, zvezdiceTekst, napraviTagove,
+  tekstZaPretragu, odgovaraUpitu,
 } from "./zajednicko.js";
 import { tekstEl, napraviEditor } from "./tekst.js";
 import { naslovDatuma } from "./datum.js";
@@ -147,33 +148,11 @@ function napraviKarticu(t) {
 
 // ================= pretraga =================
 
-// mala slova, bez kvačica (č, ć, š, ž) i đ kao d, da "cucnjevi" nađe "Čučnjevi"
-const normalizuj = (s) =>
-  s.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-// čist tekst treninga, bez oznaka za bold/italic; novi redovi postaju razmaci
-function cistTekst(tekst) {
-  const privremeni = tekstEl("div", "", tekst);
-  privremeni.querySelectorAll("br").forEach((b) => b.replaceWith(" "));
-  return privremeni.textContent;
-}
-
-// u šta se gleda pri pretrazi: naziv (i broj), tekst i tagovi
-function tekstZaPretragu(t) {
-  return normalizuj([
-    naslovTreninga(t),
-    `t${t.broj}`,
-    cistTekst(tekstTreninga(t)),
-    (t.tagovi ?? []).join(" "),
-  ].join(" "));
-}
-
 function primeniPretragu() {
   // sve reči moraju da se nađu (redom nije bitno)
-  const reci = normalizuj(poljePretrage.value).split(/\s+/).filter(Boolean);
   let vidljivo = 0;
   kartice.forEach((k) => {
-    const pogodak = reci.every((r) => k.tekst.includes(r));
+    const pogodak = odgovaraUpitu(k.tekst, poljePretrage.value);
     k.kartica.hidden = !pogodak;
     if (pogodak) vidljivo++;
   });

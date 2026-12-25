@@ -12,6 +12,7 @@ import { el, SVG_X } from "./ui.js";
 import { tekstEl, napraviEditor } from "./tekst.js";
 import {
   TAGOVI, OSNOVNI_TAGOVI, naslovTreninga, tekstTreninga, zvezdiceTekst, napraviTagove,
+  tekstZaPretragu, odgovaraUpitu,
 } from "./zajednicko.js";
 import { naslovDatuma, danasIso } from "./datum.js";
 
@@ -57,6 +58,9 @@ function plutajuca(iso, kartica) {
 
 function izborTreninga({ kontejner, iso, treninzi, termini, gotovo, zatvori }) {
   const izabrani = new Set(OSNOVNI_TAGOVI); // filteri; pamte se i kad se vratiš sa pregleda
+  let upit = "";            // pretraga; takođe se pamti kad se vratiš sa pregleda
+  let pretragaOtvorena = false;
+  const tekstovi = new Map(treninzi.map((t) => [t.id, tekstZaPretragu(t)]));
 
   function prikaziIzbor() {
     const panel = el("div", "dan-panel");
@@ -70,7 +74,14 @@ function izborTreninga({ kontejner, iso, treninzi, termini, gotovo, zatvori }) {
     x.innerHTML = SVG_X;
     dugmeZatvori.append(x);
     dugmeZatvori.addEventListener("click", () => zatvori());
-    zaglavlje.append(dugmeZatvori, el("h3", "dan-naslov", naslovDatuma(iso)), el("span"));
+    const dugmeLupa = el("button", "dugme-ikona dan-lupa");
+    dugmeLupa.type = "button";
+    dugmeLupa.title = "Pretraga";
+    dugmeLupa.setAttribute("aria-label", "Pretraži treninge");
+    dugmeLupa.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+    const mestoLupe = el("span", "dan-lupa-mesto");
+    if (treninzi.length > 0) mestoLupe.append(dugmeLupa);
+    zaglavlje.append(dugmeZatvori, el("h3", "dan-naslov", naslovDatuma(iso)), mestoLupe);
     const telo = el("div", "dan-telo");
     panel.append(zaglavlje, telo);
     kontejner.replaceChildren(panel);
@@ -83,15 +94,42 @@ function izborTreninga({ kontejner, iso, treninzi, termini, gotovo, zatvori }) {
     const filteri = el("div", "tagovi-filter");
     const lista = el("div", "izbor-lista");
 
+    // polje za pretragu (isto kao u "Treninzi"): izlazi ispod zaglavlja
+    const pretraga = el("div", "pretraga pretraga-dan");
+    pretraga.inert = true;
+    pretraga.innerHTML = `<div class="pretraga-unutra"><div class="pretraga-polje">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" placeholder="Pretraži po nazivu, tekstu ili tagu" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Pretraži treninge">
+      <button type="button" class="pretraga-obrisi" aria-label="Obriši pretragu" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button></div></div>`;
+    const polje = pretraga.querySelector("input");
+    const dugmeObrisi = pretraga.querySelector(".pretraga-obrisi");
+
+    const otvoriPretragu = (otvori, fokus = true) => {
+      pretragaOtvorena = otvori;
+      pretraga.classList.toggle("otvorena", otvori);
+      pretraga.inert = !otvori;
+      dugmeLupa.classList.toggle("aktivan", otvori);
+      dugmeLupa.setAttribute("aria-expanded", String(otvori));
+      if (otvori) { if (fokus) polje.focus(); return; }
+      if (upit) { upit = ""; polje.value = ""; dugmeObrisi.hidden = true; iscrtajListu(); }
+      polje.blur();
+    };
+
     const iscrtajListu = () => {
       lista.replaceChildren();
       // trening se prikazuje samo ako ima SVE izabrane tagove
-      const prikaz = treninzi
-        .filter((t) => [...izabrani].every((tag) => t.tagovi.includes(tag)))
+      const poTagovima = treninzi
+        .filter((t) => [...izabrani].every((tag) => t.tagovi.includes(tag)));
+      const prikaz = poTagovima
+        .filter((t) => odgovaraUpitu(tekstovi.get(t.id), upit))
         .sort((a, b) => a.broj - b.broj);
 
       if (prikaz.length === 0) {
-        lista.append(el("p", "prazno", "Nijedan trening nema sve izabrane tagove."));
+        lista.append(el("p", "prazno", poTagovima.length > 0 && upit.trim()
+          ? "Nijedan trening ne odgovara pretrazi."
+          : "Nijedan trening nema sve izabrane tagove."));
         return;
       }
       prikaz.forEach((t) => lista.append(miniKartica(t, () => prikaziZakazivanje(t))));
@@ -114,8 +152,28 @@ function izborTreninga({ kontejner, iso, treninzi, termini, gotovo, zatvori }) {
       filteri.append(dugme);
     });
 
+    dugmeLupa.addEventListener("click", () => otvoriPretragu(!pretragaOtvorena));
+    polje.addEventListener("input", () => {
+      upit = polje.value;
+      dugmeObrisi.hidden = upit === "";
+      iscrtajListu();
+    });
+    dugmeObrisi.addEventListener("click", () => { polje.value = ""; polje.dispatchEvent(new Event("input")); polje.focus(); });
+    polje.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation(); // ne zatvaraj celu karticu, samo pretragu
+      if (polje.value) { polje.value = ""; polje.dispatchEvent(new Event("input")); }
+      else otvoriPretragu(false);
+    });
+
+    // vraćanje sa pregleda: pretraga ostaje onakva kakva je bila
+    polje.value = upit;
+    dugmeObrisi.hidden = upit === "";
+    if (pretragaOtvorena) { pretraga.classList.add("otvorena"); pretraga.inert = false; dugmeLupa.classList.add("aktivan"); }
+
     iscrtajListu();
-    telo.append(lista, filteri); // filteri su zalepljeni ispod liste
+    telo.append(pretraga, lista, filteri); // filteri su zalepljeni ispod liste
   }
 
   function prikaziZakazivanje(t) {

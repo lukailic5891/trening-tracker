@@ -21,8 +21,8 @@ let zatvaraSe = false;
 
 const TRAJANJE = 380;
 // "Lažna" pozadina koja raste iz kvadratića; na kraju se utopi u prozirnu (kartice lebde same)
-const POZADINA = { backgroundColor: "#f4f5f7", boxShadow: "0 6px 22px rgba(20, 28, 40, 0.28)" };
-const PROZIRNO = { backgroundColor: "rgba(244, 245, 247, 0)", boxShadow: "0 6px 22px rgba(20, 28, 40, 0)" };
+const POZADINA = { backgroundColor: "#f8f9fc", boxShadow: "0 6px 22px rgba(20, 28, 40, 0.28)" };
+const PROZIRNO = { backgroundColor: "rgba(248, 249, 252, 0)", boxShadow: "0 6px 22px rgba(20, 28, 40, 0)" };
 const GLATKO = "cubic-bezier(0.2, 0.85, 0.25, 1)";
 const manjePokreta = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 

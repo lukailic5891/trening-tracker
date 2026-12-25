@@ -4,6 +4,7 @@
 import { pokreniTreninge, osveziListuTreninga } from "./treninzi.js";
 import { pokreniKalendar, prikaziKalendar } from "./kalendar.js";
 import { prijaviSe, odjaviSe, pratiPrijavu } from "./firebase.js";
+import { osveziStatistiku } from "./statistika.js";
 
 const ekrani = document.querySelectorAll(".ekran");
 const porukaPrijave = document.querySelector("#prijava-poruka");
@@ -28,7 +29,10 @@ document.querySelector("#dugme-kalendar").addEventListener("click", () => {
 });
 
 document.querySelectorAll(".dugme-nazad").forEach((dugme) => {
-  dugme.addEventListener("click", () => prikaziEkran("ekran-pocetni"));
+  dugme.addEventListener("click", () => {
+    prikaziEkran("ekran-pocetni");
+    osveziStatistiku();
+  });
 });
 
 // ----- prijava -----
@@ -62,6 +66,7 @@ pratiPrijavu((korisnik) => {
     pokreniKalendar();
   }
   prikaziEkran("ekran-pocetni");
+  osveziStatistiku();
 });
 
 // ----- PWA: service worker omogućava instalaciju i rad bez interneta -----

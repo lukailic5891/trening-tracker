@@ -188,6 +188,9 @@ button { cursor: pointer; }
   transition: background 0.15s ease, color 0.15s ease;
 }
 .pretraga-obrisi:hover { background: #e9eef8; color: var(--tekst); }
+.pretraga.pretraga-dan { max-width: none; margin: 0 0 -20px; } /* -20px poništava razmak lista kad je polje zatvoreno */
+.pretraga.pretraga-dan.otvorena { margin: 0; }
+.dan-lupa-mesto { justify-self: end; }
 .nema-rezultata { grid-column: 1 / -1; text-align: center; padding: 34px 0; }
 
 .prazno { color: var(--tekst-prigusen); }
@@ -871,7 +874,8 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 
   /* --- kartica datuma na telefonu: samo X u uglu, naslov tačno na sredini --- */
   .dan-zaglavlje { grid-template-columns: 1fr; }
-  .dan-zaglavlje > span:last-child { display: none; }
+  .dan-zaglavlje > .dan-lupa-mesto { position: absolute; top: 8px; left: 8px; z-index: 2; }
+  .dan-lupa-mesto .dugme-ikona { width: 40px; height: 40px; }
   .dan-zatvori {
     position: absolute;
     top: 8px;

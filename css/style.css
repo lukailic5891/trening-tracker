@@ -920,3 +920,46 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--akcenat); outli
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* ===================== Početni ekran: pregled progresa ===================== */
+#ekran-pocetni { gap: 30px; padding-top: 42px; padding-bottom: 24px; }
+#ekran-pocetni h1 { margin-bottom: 2px; }
+.pocetni-dugmad { gap: 18px; }
+.veliko-dugme { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 174px; justify-content: center; }
+.veliko-dugme > span:not(.dugme-emoji) { font-size: 1.35rem; }
+.veliko-dugme small { color: var(--tekst-prigusen); font-size: .82rem; font-weight: 500; }
+.dugme-emoji { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 3px; border-radius: 13px; background: #e3edff; color: #3979e7; font-size: 1.55rem; line-height: 1; }
+.kal-emoji { background: #eeeaff; color: #8170e8; }
+.pregled-statistike { width: min(100%, 760px); display: flex; flex-direction: column; gap: 14px; animation: ulaz .45s ease .12s backwards; }
+.stat-kartice { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat-kartica { min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 14px 15px; text-align: left; border: 1px solid rgba(213, 222, 237, .9); border-radius: 14px; background: rgba(255,255,255,.78); box-shadow: 0 3px 12px rgba(55,80,140,.045); }
+.stat-naziv { color: var(--tekst-prigusen); font-size: .75rem; font-weight: 600; }
+.stat-vrednost { color: #263958; font-size: 1.65rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.stat-opis { color: #8a95a7; font-size: .72rem; }
+.stat-graf { padding: 16px 18px 12px; border: 1px solid rgba(213,222,237,.9); border-radius: 15px; background: rgba(255,255,255,.78); box-shadow: 0 3px 12px rgba(55,80,140,.045); }
+.stat-graf-zaglavlje { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.stat-graf-zaglavlje h3 { font-size: .9rem; font-weight: 700; }
+.stat-legenda { color: #8a95a7; font-size: .72rem; }
+.stat-stubici { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; height: 112px; }
+.stat-nedelja { display: grid; grid-template-rows: 17px 1fr 18px; justify-items: center; min-width: 0; }
+.stat-broj { color: #65738a; font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-stub-omot { width: min(100%, 34px); height: 100%; display: flex; align-items: end; overflow: hidden; border-radius: 7px 7px 3px 3px; background: #f0f3f9; }
+.stat-stub { width: 100%; min-height: 3px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #9c8cf7, #7e70e7); transition: height .35s ease; }
+.stat-stub.aktuelna { background: linear-gradient(180deg, #65cbb4, #36a98e); }
+.stat-nedelja-oznaka { color: #8994a6; font-size: .66rem; white-space: nowrap; }
+.stat-poslednji { margin: 0; color: var(--tekst-prigusen); font-size: .78rem; text-align: center; }
+.stat-ucitavanje, .stat-greska { margin: 0; padding: 16px; text-align: center; color: var(--tekst-prigusen); font-size: .85rem; }
+
+@media (max-width: 680px) {
+  #ekran-pocetni { gap: 22px; padding-top: 30px; }
+  #ekran-pocetni h1 { font-size: 2rem; }
+  .pocetni-dugmad { width: 100%; gap: 12px; }
+  .veliko-dugme { width: calc(50% - 6px); min-height: 145px; padding: 20px 10px; }
+  .veliko-dugme > span:not(.dugme-emoji) { font-size: 1.1rem; }
+  .veliko-dugme small { font-size: .68rem; }
+  .stat-kartice { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-kartica { padding: 11px 13px; }
+  .stat-vrednost { font-size: 1.45rem; }
+  .stat-graf { padding: 13px 10px 10px; }
+  .stat-stubici { gap: 5px; height: 100px; }
+  .stat-nedelja-oznaka { font-size: .6rem; }
+}

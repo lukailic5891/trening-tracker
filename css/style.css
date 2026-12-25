@@ -137,6 +137,58 @@ button { cursor: pointer; }
 .zaglavlje > :first-child { justify-self: start; }
 .zaglavlje > :last-child { justify-self: end; }
 .zaglavlje h2 { text-align: center; font-weight: 700; letter-spacing: 0.01em; }
+.zaglavlje-desno { display: flex; align-items: center; gap: 10px; }
+
+/* okrugla ikonica-dugme (lupa) */
+.dugme-ikona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--linija);
+  background: #ffffff;
+  color: var(--tekst-prigusen);
+  box-shadow: 0 1px 2px rgba(35, 50, 90, 0.05);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.dugme-ikona:hover, .dugme-ikona.aktivan { background: var(--akcenat-svetlo); border-color: #8fb6fa; color: #24489a; }
+.dugme-ikona:active { transform: scale(0.94); }
+
+/* polje za pretragu: izlazi ispod zaglavlja */
+.pretraga {
+  display: grid;
+  grid-template-rows: 0fr;
+  max-width: 520px;
+  margin: 0 auto;
+  opacity: 0;
+  transition: grid-template-rows 0.28s ease, opacity 0.2s ease, margin 0.28s ease;
+}
+.pretraga-unutra { overflow: hidden; min-height: 0; }
+.pretraga.otvorena { grid-template-rows: 1fr; opacity: 1; margin: -14px auto 26px; }
+.pretraga-polje {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 14px;
+  background: #ffffff;
+  border: 1px solid var(--linija);
+  border-radius: 12px;
+  color: var(--tekst-prigusen);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pretraga-polje:focus-within { border-color: var(--akcenat); box-shadow: inset 0 0 0 1px var(--akcenat); color: var(--akcenat); }
+.pretraga-polje input { flex: 1; min-width: 0; padding: 12px 0; border: none; outline: none; background: transparent; font-size: 1rem; color: var(--tekst); }
+.pretraga-obrisi {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: var(--tekst-prigusen);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.pretraga-obrisi:hover { background: #e9eef8; color: var(--tekst); }
+.nema-rezultata { grid-column: 1 / -1; text-align: center; padding: 34px 0; }
 
 .prazno { color: var(--tekst-prigusen); }
 
@@ -279,7 +331,7 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 
 .dijalog-telo { padding: 28px; display: flex; flex-direction: column; gap: 28px; }
 
-.dugmad-dole { display: flex; align-items: center; }
+.dugmad-dole { display: flex; align-items: center; gap: 4px; }
 .dugmad-dole .dugme-sporedno { margin-left: auto; }
 
 /* ===================== Novi trening: izgled beležnice ===================== */
@@ -443,6 +495,98 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 }
 
 .detalji-dno { display: flex; flex-direction: column; gap: 12px; }
+
+/* olovka (izmena) pored kante: neutralna, plava na hover */
+.dugme-uredi { color: var(--tekst-prigusen); }
+.dugme-uredi:hover:not(:disabled) { background: var(--akcenat-svetlo); border-color: #b5cdf8; color: #24489a; }
+
+/* ===================== Raniji putevi (u detaljima treninga) ===================== */
+
+.putevi-omot { position: relative; }
+.putevi {
+  height: clamp(260px, 50vh, 420px);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  border-radius: 14px;
+}
+.putevi::-webkit-scrollbar { display: none; }
+.putevi:focus-visible { box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45); }
+
+/* svaka kartica je visoka kao ceo okvir, pa se uvek vidi samo jedna */
+.put { height: 100%; scroll-snap-align: center; scroll-snap-stop: always; padding: 2px; }
+.put-sadrzaj { height: 100%; display: flex; flex-direction: column; gap: 12px; will-change: transform, opacity; }
+.put-sadrzaj .papir { flex: 1; min-height: 0; overflow: auto; }
+
+.put-zaglavlje { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
+.put-oznaka {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ljubicasta-svetla);
+  color: #5b4bc4;
+}
+.put-oznaka.original { background: var(--akcenat-svetlo); color: #3358a8; }
+.put-datum { font-size: 0.85rem; color: var(--tekst-prigusen); text-align: right; }
+
+.put-beleske {
+  max-height: 32%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: rgba(59, 130, 246, 0.06);
+  border: 1px solid #dbe6fb;
+  border-radius: 12px;
+}
+.put-beleske h5 { margin: 0 0 4px; font-size: 0.78rem; font-weight: 600; color: var(--tekst-prigusen); }
+.put-beleske p { margin: 0; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* tačkice sa strane: gde si trenutno */
+.putevi-tacke {
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tacka {
+  width: 22px;
+  height: 14px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  position: relative;
+}
+.tacka::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 7px; height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #c2cbdb;
+  transition: background 0.2s ease, height 0.2s ease, border-radius 0.2s ease;
+}
+.tacka:hover::after { background: #9db4e4; }
+.tacka.aktivna::after { background: var(--akcenat); height: 16px; border-radius: 4px; }
+
+/* strelica ispod okvira: nagoveštava da ima još, nestaje čim počneš da skroluješ */
+.putevi-nastavak {
+  display: flex;
+  justify-content: center;
+  height: 22px;
+  margin-top: 6px;
+  color: var(--akcenat);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.putevi-omot.na-pocetku .putevi-nastavak { opacity: 0.8; animation: lebdi 1.6s ease-in-out infinite; }
+@keyframes lebdi { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 
 /* ===================== Kalendar ===================== */
 
@@ -712,6 +856,11 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
   .zaglavlje { gap: 10px; margin-bottom: 22px; }
   .zaglavlje h2 { font-size: 1.3rem; }
   .dugme-nazad, .zaglavlje .dugme-glavno, .zaglavlje .dugme-sporedno { white-space: nowrap; padding: 8px 12px; font-size: 0.9rem; }
+  .zaglavlje-desno { gap: 8px; }
+  .zaglavlje .dugme-ikona { width: 38px; height: 38px; }
+  #dugme-novi-trening { font-size: 1.25rem; line-height: 1; padding: 8px 15px; }
+  .putevi-tacke { right: -14px; }
+  .pretraga.otvorena { margin: -6px auto 18px; }
   .mreza { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .kartica-treninga { padding: 14px; min-height: 150px; gap: 10px; }
   .kartica-treninga h3 { font-size: 0.98rem; }

@@ -47,8 +47,27 @@
     <header class="zaglavlje">
       <button class="dugme-nazad">← Nazad</button>
       <h2>Treninzi</h2>
-      <button id="dugme-novi-trening" class="dugme-glavno">+ Novi trening</button>
+      <div class="zaglavlje-desno">
+        <button id="dugme-pretraga" type="button" class="dugme-ikona" aria-label="Pretraži treninge" aria-expanded="false" title="Pretraga">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </button>
+        <button id="dugme-novi-trening" class="dugme-glavno" aria-label="Novi trening">+<span class="samo-veliki"> Novi trening</span></button>
+      </div>
     </header>
+
+    <!-- polje za pretragu: otvara se lupom -->
+    <div id="pretraga" class="pretraga">
+      <div class="pretraga-unutra">
+        <div class="pretraga-polje">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="pretraga-unos" type="text" placeholder="Pretraži po nazivu, tekstu ili tagu" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Pretraži treninge">
+          <button id="pretraga-obrisi" type="button" class="pretraga-obrisi" aria-label="Obriši pretragu" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div id="lista-treninga" class="mreza"></div>
   </section>
 
@@ -104,6 +123,9 @@
     <div class="dijalog-telo">
       <div id="detalji-sadrzaj"></div>
       <div class="dugmad-dole">
+        <button type="button" id="dugme-uredi" class="dugme-obrisi dugme-uredi" aria-label="Izmeni trening" title="Izmeni trening">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
           <button type="button" id="dugme-obrisi" class="dugme-obrisi" aria-label="Obriši trening">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

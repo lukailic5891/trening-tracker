@@ -2,7 +2,7 @@
 // Čuva fajlove aplikacije u browseru da se otvaraju i bez interneta.
 // Podatke (treninge) NE čuva: to radi Firebase sam, svojim offline kešom.
 
-const KES = "trening-v2";
+const KES = "trening-v3";
 const FIREBASE = "https://www.gstatic.com/firebasejs/10.14.1/";
 
 // Fajlovi koji se preuzmu odmah pri prvom otvaranju

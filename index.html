@@ -19,7 +19,9 @@
 
     <!-- ===== EKRAN: učitavanje (samo naslov, dok Firebase ne proveri ko si) ===== -->
   <section id="ekran-ucitavanje" class="ekran">
-    <h1>Trening tracker</h1>
+    <div class="loading-brend"><span class="loading-ikona">T</span><h1>Trening tracker</h1></div>
+    <div class="loading-linija" aria-label="Učitavanje"><span></span></div>
+    <p class="loading-opis">Pripremanje treninga...</p>
   </section>
 
   <!-- ===== EKRAN: prijava (prikazuje se samo ako nisi prijavljen) ===== -->
@@ -145,6 +147,23 @@
 
   <dialog id="dijalog-dan">
     <div id="dan-sadrzaj" class="dijalog-telo"></div>
+  </dialog>
+
+  <div id="toast-mesto" class="toast-mesto" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog id="dijalog-poruka" class="dijalog-poruka" aria-labelledby="poruka-naslov">
+    <div class="poruka-sadrzaj">
+      <div class="poruka-ikonica" aria-hidden="true">?</div>
+      <div class="poruka-tekstualno">
+        <h3 class="poruka-naslov" id="poruka-naslov">Potvrda</h3>
+        <p class="poruka-tekst"></p>
+        <p class="poruka-detalji"></p>
+      </div>
+    </div>
+    <div class="poruka-akcije">
+      <button type="button" id="poruka-otkazi" class="dugme-sporedno">Odustani</button>
+      <button type="button" id="poruka-potvrdi" class="dugme-glavno">Potvrdi</button>
+    </div>
   </dialog>
 
   <script type="module" src="js/app.js"></script>

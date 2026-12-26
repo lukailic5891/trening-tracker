@@ -963,3 +963,69 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--akcenat); outli
   .stat-stubici { gap: 5px; height: 100px; }
   .stat-nedelja-oznaka { font-size: .6rem; }
 }
+
+/* ===================== Završno doterivanje aplikacije ===================== */
+:root {
+  --radijus: 16px;
+  --senka: 0 2px 5px rgba(35, 50, 90, .045), 0 12px 30px rgba(55, 80, 140, .075);
+  --senka-jaka: 0 12px 38px rgba(30, 45, 90, .19), 0 2px 8px rgba(30, 45, 90, .08);
+}
+
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, .28);
+  outline-offset: 3px;
+}
+button:active { transform: translateY(1px); }
+.ekran { animation: ekran-pojavljuje-se .24s ease both; }
+@keyframes ekran-pojavljuje-se { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+/* Učitavanje */
+#ekran-ucitavanje { gap: 18px; }
+.loading-brend { display: flex; align-items: center; gap: 14px; }
+.loading-ikona { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; color: white; font-size: 1.45rem; font-weight: 850; background: linear-gradient(145deg, #64a0ff, #725de0); box-shadow: 0 8px 20px rgba(59,130,246,.22); }
+#ekran-ucitavanje h1 { font-size: clamp(1.7rem, 4vw, 2.25rem); }
+.loading-linija { width: 150px; height: 4px; overflow: hidden; border-radius: 9px; background: #dfe7f5; }
+.loading-linija span { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5794f6, #9484f5); animation: loading-pomeraj 1.15s ease-in-out infinite; }
+@keyframes loading-pomeraj { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+.loading-opis { margin: 0; color: var(--tekst-prigusen); font-size: .86rem; }
+
+/* Dosledni, nenametljivi modal za potvrde */
+.dijalog-poruka { width: min(440px, calc(100vw - 30px)); padding: 25px; border: 1px solid rgba(215,224,239,.9); border-radius: 20px; background: linear-gradient(160deg, #fff 0%, #f7f9fe 100%); }
+.dijalog-poruka::backdrop { background: rgba(27, 39, 66, .34); backdrop-filter: blur(7px) saturate(1.08); }
+.poruka-sadrzaj { display: flex; align-items: flex-start; gap: 15px; }
+.poruka-ikonica { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: #356fd0; background: #e8f0ff; font-size: 1.25rem; font-weight: 800; }
+.poruka-ikonica.opasno { color: #d74650; background: #fff0f0; }
+.poruka-tekstualno { min-width: 0; padding-top: 1px; }
+.poruka-naslov { margin: 0 0 7px; font-size: 1.08rem; font-weight: 760; letter-spacing: -.015em; }
+.poruka-tekst { margin: 0; color: #536078; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; }
+.poruka-detalji { margin: 5px 0 0; color: #8993a5; font-size: .8rem; line-height: 1.45; }
+.poruka-akcije { display: flex; justify-content: flex-end; gap: 9px; margin-top: 24px; }
+.poruka-akcije button { min-height: 40px; padding: 9px 16px; border-radius: 11px; font-size: .88rem; font-weight: 650; }
+.poruka-akcije .dugme-glavno { background: linear-gradient(135deg, #4b8df2, #3974df); box-shadow: 0 4px 12px rgba(59,130,246,.19); }
+.poruka-akcije .dugme-opasno { background: #e34d57; box-shadow: 0 4px 12px rgba(227,77,87,.16); }
+
+/* Toast obaveštenja */
+.toast-mesto { position: fixed; z-index: 1000; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 9px; pointer-events: none; }
+.toast { max-width: min(360px, calc(100vw - 36px)); padding: 12px 16px; border: 1px solid rgba(213,224,239,.95); border-radius: 13px; color: #2d405e; background: rgba(255,255,255,.96); box-shadow: 0 8px 28px rgba(35,50,90,.14); font-size: .86rem; font-weight: 600; opacity: 0; transform: translateY(9px); transition: opacity .2s ease, transform .2s ease; backdrop-filter: blur(12px); }
+.toast::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 9px; border-radius: 50%; color: #16866d; background: #e1f7f0; font-size: .75rem; }
+.toast-greska::before { content: "!"; color: #c63e49; background: #fff0f0; }
+.toast.vidljiv { opacity: 1; transform: none; }
+
+/* Suptilno doterivanje kartica i kontrola */
+.veliko-dugme, .stat-kartica, .stat-graf, .kartica-treninga, .kalendar { transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease; }
+.veliko-dugme:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(55,80,140,.12); }
+.stat-kartica { background: rgba(255,255,255,.86); }
+.stat-graf { background: rgba(255,255,255,.86); }
+@media (hover: hover) {
+  .dugme-sporedno:hover, .dugme-tekst:hover { filter: brightness(.97); }
+}
+@media (max-width: 520px) {
+  .dijalog-poruka { padding: 21px 19px; border-radius: 18px; }
+  .poruka-akcije { margin-top: 20px; }
+  .toast-mesto { left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); align-items: stretch; }
+  .toast { max-width: none; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

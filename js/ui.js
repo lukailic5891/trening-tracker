@@ -49,9 +49,61 @@ export function zatvoriKlikomVan(dijalog, kadZatvoriti = () => true, zatvori = z
   });
 
   dijalog.addEventListener("click", (e) => {
-    if (e.target === dijalog && poceoNaPozadini && kadZatvoriti()) {
-      zatvori(dijalog);
+    if (e.target === dijalog && poceoNaPozadini) {
+      Promise.resolve(kadZatvoriti()).then((dozvoljeno) => { if (dozvoljeno && dijalog.open) zatvori(dijalog); });
     }
     poceoNaPozadini = false;
   });
+}
+
+// Potvrde i obaveštenja unutar aplikacije (bez browser alert/confirm dijaloga).
+const dijalogPoruka = document.querySelector("#dijalog-poruka");
+let razresiPoruku = null;
+
+export function potvrdi(poruka, { naslov = "Da li si siguran?", detalji = "", opasno = false, potvrda = "Potvrdi" } = {}) {
+  return prikaziPoruku({ poruka, naslov, detalji, opasno, potvrda, imaOdustani: true });
+}
+
+export function obavesti(poruka, { naslov = "Obaveštenje", detalji = "" } = {}) {
+  return prikaziPoruku({ poruka, naslov, detalji, imaOdustani: false, potvrda: "U redu" });
+}
+
+function prikaziPoruku(opcije) {
+  if (!dijalogPoruka) return Promise.resolve(false);
+  const ikonica = dijalogPoruka.querySelector(".poruka-ikonica");
+  dijalogPoruka.querySelector(".poruka-naslov").textContent = opcije.naslov;
+  dijalogPoruka.querySelector(".poruka-tekst").textContent = opcije.poruka;
+  dijalogPoruka.querySelector(".poruka-detalji").textContent = opcije.detalji;
+  ikonica.textContent = opcije.opasno ? "!" : (opcije.imaOdustani ? "?" : "✓");
+  ikonica.classList.toggle("opasno", !!opcije.opasno);
+  const otkazi = dijalogPoruka.querySelector("#poruka-otkazi");
+  const potvrdiDugme = dijalogPoruka.querySelector("#poruka-potvrdi");
+  otkazi.hidden = !opcije.imaOdustani;
+  potvrdiDugme.textContent = opcije.potvrda;
+  potvrdiDugme.classList.toggle("dugme-opasno", !!opcije.opasno);
+  dijalogPoruka.showModal();
+  requestAnimationFrame(() => potvrdiDugme.focus());
+  return new Promise((resolve) => { razresiPoruku = resolve; });
+}
+
+if (dijalogPoruka) {
+  const zavrsi = (vrednost) => {
+    if (!razresiPoruku) return;
+    const resolve = razresiPoruku; razresiPoruku = null;
+    dijalogPoruka.close(); resolve(vrednost);
+  };
+  dijalogPoruka.querySelector("#poruka-potvrdi").addEventListener("click", () => zavrsi(true));
+  dijalogPoruka.querySelector("#poruka-otkazi").addEventListener("click", () => zavrsi(false));
+  dijalogPoruka.addEventListener("cancel", (e) => { e.preventDefault(); zavrsi(false); });
+  dijalogPoruka.addEventListener("click", (e) => { if (e.target === dijalogPoruka) zavrsi(false); });
+}
+
+export function toast(poruka, tip = "uspeh") {
+  const mesto = document.querySelector("#toast-mesto");
+  if (!mesto) return;
+  const stavka = el("div", `toast toast-${tip}`, poruka);
+  stavka.setAttribute("role", "status");
+  mesto.append(stavka);
+  requestAnimationFrame(() => stavka.classList.add("vidljiv"));
+  setTimeout(() => { stavka.classList.remove("vidljiv"); setTimeout(() => stavka.remove(), 220); }, 2800);
 }

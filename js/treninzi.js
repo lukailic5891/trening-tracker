@@ -3,7 +3,7 @@
 // (isti prozor služi i za izmenu), prozor sa detaljima i raniji putevi.
 
 import { ucitajTreninge, sacuvajTrening, obrisiTrening, ucitajTermine } from "./storage.js";
-import { el, zatvoriSaAnimacijom, zatvoriKlikomVan } from "./ui.js";
+import { el, zatvoriSaAnimacijom, zatvoriKlikomVan, potvrdi, obavesti, toast } from "./ui.js";
 import {
   TAGOVI, OSNOVNI_TAGOVI, naslovTreninga, tekstTreninga, zvezdiceTekst, napraviTagove,
   tekstZaPretragu, odgovaraUpitu,
@@ -93,9 +93,9 @@ export function pokreniTreninge() {
   // klik na tamnu pozadinu zatvara prozore
   zatvoriKlikomVan(dijalogDetalji);
   // kod novog treninga (ili izmene) pitamo prvo, da slučajno ne izgubiš ono što si već upisao
-  zatvoriKlikomVan(dijalogNovi, () => {
-    if (izmena) return stanjeForme() === pocetnoStanje || confirm("Odbaciti izmene?");
-    return editor.jePrazan() || confirm("Odbaciti trening koji si počeo da pišeš?");
+  zatvoriKlikomVan(dijalogNovi, async () => {
+    if (izmena) return stanjeForme() === pocetnoStanje || await potvrdi("Odbaciti izmene?", { naslov: "Nesačuvane izmene", potvrda: "Odbaci izmene", opasno: true });
+    return editor.jePrazan() || await potvrdi("Odbaciti trening koji si počeo da pišeš?", { naslov: "Nedovršen trening", potvrda: "Odbaci trening", opasno: true });
   });
 }
 
@@ -333,17 +333,18 @@ function napraviPutevi(sadrzaji, brojPuteva) {
 
 async function obrisiOtvoreniTrening() {
   if (!otvoreniTrening) return;
-  if (!confirm(`Obrisati ${naslovTreninga(otvoreniTrening)}? Ovo se ne može poništiti.`)) return;
+  if (!(await potvrdi(`Obrisati ${naslovTreninga(otvoreniTrening)}? Ovo se ne može poništiti.`, { naslov: "Brisanje treninga", potvrda: "Obriši trening", opasno: true }))) return;
 
   const obrisan = await obrisiTrening(otvoreniTrening.id);
   if (!obrisan) {
-    alert("Ovaj trening je već odrađen, pa se ne može obrisati.");
+    await obavesti("Ovaj trening je već odrađen, pa se ne može obrisati.", { naslov: "Trening nije moguće obrisati" });
     return;
   }
 
   otvoreniTrening = null;
   zatvoriSaAnimacijom(dijalogDetalji);
   await osveziListuTreninga();
+  toast("Trening je obrisan.");
 }
 
 // Olovka u detaljima: zatvori detalje, pa otvori isti prozor kao za novi trening, ali popunjen.
@@ -443,6 +444,7 @@ async function sacuvajIzForme(e) {
   }
 
   cuvanjeUToku = true;
+  const menjaPostojeci = !!izmena;
   try {
     const podaci = {
       naziv: poljeNaziv.value.trim(),
@@ -463,4 +465,5 @@ async function sacuvajIzForme(e) {
   izmena = null;
   zatvoriSaAnimacijom(dijalogNovi);
   await osveziListuTreninga();
+  toast(menjaPostojeci ? "Izmene su sačuvane." : "Trening je dodat.");
 }

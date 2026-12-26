@@ -8,7 +8,7 @@
 //   - propušten trening  -> pregled + vraćanje na zakazano
 
 import { ucitajTreninge, ucitajTermine, sacuvajTermin, obrisiTermin } from "./storage.js";
-import { el, SVG_X } from "./ui.js";
+import { potvrdi, toast, el, SVG_X } from "./ui.js";
 import { tekstEl, napraviEditor } from "./tekst.js";
 import {
   TAGOVI, OSNOVNI_TAGOVI, naslovTreninga, tekstTreninga, zvezdiceTekst, napraviTagove,
@@ -307,8 +307,9 @@ function prikazTermina({ termin, treninzi, iso, gotovo, ponovo }) {
   };
 
   const ukloni = dugme("Ukloni iz kalendara", "dugme-tekst opasno levo", async () => {
-    if (!confirm("Ukloniti ovaj trening iz kalendara?")) return;
+    if (!(await potvrdi("Ukloniti ovaj trening iz kalendara?", { naslov: "Uklanjanje iz kalendara", potvrda: "Ukloni", opasno: true }))) return;
     await obrisiTermin(termin.id);
+    toast("Termin je uklonjen iz kalendara.");
     await gotovo();
   });
 
@@ -316,8 +317,9 @@ function prikazTermina({ termin, treninzi, iso, gotovo, ponovo }) {
     const poruka = termin.status === "odradjen"
       ? "Ovaj trening se više neće računati kao odrađen. Vratiti na zakazano?"
       : "Vratiti na zakazano?";
-    if (!confirm(poruka)) return;
+    if (!(await potvrdi(poruka, { naslov: "Promena statusa treninga", potvrda: "Vrati na zakazano" }))) return;
     await sacuvajTermin({ ...termin, status: "zakazan" });
+    toast("Termin je vraćen na zakazano.");
     await gotovo();
   });
 
@@ -335,6 +337,7 @@ function prikazTermina({ termin, treninzi, iso, gotovo, ponovo }) {
           tekstGlavnog: "Sačuvaj kao odrađen",
           naGlavno: async (beleske) => {
             await sacuvajTermin({ ...termin, status: "odradjen", beleske });
+            toast("Trening je označen kao odrađen.");
             await gotovo();
           },
           levi: dugme("Otkaži", "dugme-tekst levo", async () => { await ponovo(); }),

@@ -1060,3 +1060,105 @@ button:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   body::before { animation: none !important; }
 }
+
+/* ===================== Kalendar: klizanje meseca i zaglavlje ===================== */
+
+/* okvir seče samo levo-desno (susedni mesec klizi pored); malo "vazduha" da senke ne budu odsečene */
+.kalendar-okvir {
+  --prostor: 14px;
+  position: relative;
+  padding-inline: var(--prostor);
+  margin-inline: calc(var(--prostor) * -1);
+  overflow-x: clip;
+  touch-action: pan-y; /* vertikalni skrol ostaje, horizontalno prevlačenje obrađuje aplikacija */
+}
+/* dok mesec klizi, ivice lagano bledi umesto da se oštro seku */
+.kalendar-okvir.klizanje {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--prostor) + 22px), #000 calc(100% - var(--prostor) - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--prostor) + 22px), #000 calc(100% - var(--prostor) - 22px), transparent 100%);
+}
+.kalendar-sused { position: absolute; top: 0; left: var(--prostor); right: var(--prostor); pointer-events: none; }
+.kalendar-mreza { will-change: auto; }
+
+/* malo više vazduha između gornjeg bara i meseca */
+#ekran-kalendar .zaglavlje { margin-bottom: 46px; }
+
+/* dugme "Nazad": providna pločica sa strelicom */
+.zaglavlje .dugme-nazad {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 3px rgba(35, 50, 90, 0.07);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #3d4b66;
+  font-weight: 600;
+}
+.zaglavlje .dugme-nazad svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--akcenat);
+  transition: transform 0.18s ease, background 0.15s ease;
+}
+.zaglavlje .dugme-nazad:hover { background: rgba(255, 255, 255, 0.85); border-color: #c4d7f8; color: #24489a; }
+.zaglavlje .dugme-nazad:hover svg { transform: translateX(-3px); background: rgba(59, 130, 246, 0.2); }
+
+/* dugme "Danas": mala ikona kalendara sa današnjim brojem */
+.zaglavlje .dugme-danas {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 3px rgba(35, 50, 90, 0.07);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #3d4b66;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, color 0.15s ease;
+}
+.zaglavlje .dugme-danas:hover { background: rgba(255, 255, 255, 0.85); border-color: #c4d7f8; color: #24489a; }
+.zaglavlje .dugme-danas:active { transform: scale(0.97); }
+.danas-ikona {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding-bottom: 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1.6px solid var(--akcenat);
+  background: rgba(255, 255, 255, 0.7);
+  color: #24489a;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  overflow: hidden;
+}
+.danas-ikona::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: var(--akcenat); }
+
+@media (max-width: 680px) {
+  .zaglavlje .dugme-nazad { padding: 5px 12px 5px 6px; }
+  .zaglavlje .dugme-danas { padding: 5px; }
+  #ekran-kalendar .zaglavlje { margin-bottom: 30px; }
+  /* na telefonu se mesec menja prevlačenjem, pa strelice nisu potrebne */
+  .kalendar-kontrole .dugme-sporedno { display: none; }
+  .kalendar-kontrole { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zaglavlje .dugme-nazad svg { transition: none; }
+}

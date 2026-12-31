@@ -6,7 +6,7 @@ import { tekstEl } from "./tekst.js";
 
 export const TAGOVI = [
   "zgib", "propadanje", "sklek", "ruski zgib", "piramida", "timer", "EMOM",
-  "superset", "weighted", "neutralni zgib", "chinup", "deadstop", "AFAP", "krugovi", "sbd"
+  "superset", "weighted", "neutralni zgib", "chinup", "deadstop", "AFAP", "krugovi", "sbd", "čučanj"
 ];
 export const OSNOVNI_TAGOVI = []; // tagovi nisu unapred izabrani
 

@@ -50,7 +50,10 @@
   <!-- ===== EKRAN: treninzi ===== -->
   <section id="ekran-treninzi" class="ekran" hidden>
     <header class="zaglavlje">
-      <button class="dugme-nazad">← Nazad</button>
+      <button class="dugme-nazad" aria-label="Nazad">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 6 8.5 12 14.5 18"/></svg>
+        <span>Nazad</span>
+      </button>
       <h2>Treninzi</h2>
       <div class="zaglavlje-desno">
         <button id="dugme-pretraga" type="button" class="dugme-ikona" aria-label="Pretraži treninge" aria-expanded="false" title="Pretraga">
@@ -79,9 +82,15 @@
   <!-- ===== EKRAN: kalendar (sledeći korak) ===== -->
     <section id="ekran-kalendar" class="ekran" hidden>
     <header class="zaglavlje">
-      <button class="dugme-nazad">← Nazad</button>
+      <button class="dugme-nazad" aria-label="Nazad">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 6 8.5 12 14.5 18"/></svg>
+        <span>Nazad</span>
+      </button>
       <h2>Kalendar</h2>
-      <button id="kalendar-danas" class="dugme-sporedno">Danas</button>
+      <button id="kalendar-danas" class="dugme-danas" aria-label="Danas" title="Idi na današnji dan">
+        <span class="danas-ikona" aria-hidden="true"><span id="kalendar-danas-broj"></span></span>
+        <span class="samo-veliki">Danas</span>
+      </button>
     </header>
 
     <div class="kalendar">
@@ -90,7 +99,9 @@
         <h3 id="kalendar-naslov"></h3>
         <button id="kalendar-sledeci" class="dugme-sporedno" aria-label="Sledeći mesec">›</button>
       </div>
-      <div id="kalendar-mreza" class="kalendar-mreza"></div>
+      <div id="kalendar-okvir" class="kalendar-okvir">
+        <div id="kalendar-mreza" class="kalendar-mreza"></div>
+      </div>
     </div>
   </section>
 

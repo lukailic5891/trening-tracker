@@ -61,23 +61,32 @@ function pomeriMesec(pomak) {
   mesec += pomak;
   if (mesec < 0) { mesec = 11; godina--; }
   if (mesec > 11) { mesec = 0; godina++; }
+  // Naslov se menja odmah, dok se podaci za novi mesec učitavaju u pozadini.
+  naslovMeseca.textContent = nazivMeseca(godina, mesec);
   iscrtajMesec();
 }
 
 // ================= mesec =================
 
 async function iscrtajMesec() {
-  const termini = await ucitajTermine();
-  const treninzi = await ucitajTreninge();
+  const ciljGodina = godina;
+  const ciljMesec = mesec;
+  naslovMeseca.textContent = nazivMeseca(ciljGodina, ciljMesec);
+  // Učitaj oba izvora paralelno i zadrži postojeću mrežu vidljivom do zamene.
+  const [termini, treninzi] = await Promise.all([ucitajTermine(), ucitajTreninge()]);
+  // Ako je korisnik brzo promenio mesec više puta, ignoriši zastareli odgovor.
+  if (ciljGodina !== godina || ciljMesec !== mesec) return;
   const poDatumu = new Map(termini.map((s) => [s.datum, s]));
   const poId = new Map(treninzi.map((t) => [t.id, t]));
   const danas = danasIso();
 
   naslovMeseca.textContent = nazivMeseca(godina, mesec);
+  // Reset i ponovni start animacije u istom frame-u, pre nego što browser iscrta novi mesec.
+  mreza.classList.remove("kalendar-ulaz");
   mreza.replaceChildren();
   DANI_KRATKO.forEach((dan) => mreza.append(el("div", "kal-dan-ime", dan)));
 
-  danuMesecu(godina, mesec).forEach((iso) => {
+  danuMesecu(ciljGodina, ciljMesec).forEach((iso) => {
     if (!iso) {
       mreza.append(el("div"));
       return;
@@ -98,8 +107,15 @@ async function iscrtajMesec() {
     mreza.append(celija);
   });
 
-  // ako je neka kartica otvorena dok se kalendar osvežava, njen kvadratić ostaje sakriven
+  // Ako je neka kartica otvorena dok se kalendar osvežava, njen kvadratić ostaje sakriven.
   if (otvoreniDatum) oznaciIzvor();
+
+  // Mreža je bila sakrivena tokom učitavanja podataka; sada ulazi kao jedna celina.
+  mreza.classList.remove("kalendar-priprema", "kalendar-ulaz");
+  if (!manjePokreta()) {
+    void mreza.offsetWidth;
+    mreza.classList.add("kalendar-ulaz");
+  }
 }
 
 function oznaciIzvor() {

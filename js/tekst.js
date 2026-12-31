@@ -33,6 +33,9 @@ function serijalizuj(roditelj) {
     }
 
     let unutra = serijalizuj(n);
+    // Chrome/Samsung umeju da ubace <br> unutar praznog DIV-a kao vizuelni
+    // placeholder. Nije stvarni novi red i ne sme da se duplira pri čuvanju.
+    if (BLOKOVI.has(tag) && /^((<br>)*)$/.test(unutra)) unutra = "";
     const oznake = [];
     if (tag === "B" || tag === "STRONG") oznake.push("b");
     if (tag === "I" || tag === "EM") oznake.push("i");
@@ -95,34 +98,61 @@ export function napraviEditor({ tekst = "", ariaLabel = "", klasa = "papir-unos"
   polje.innerHTML = uHtml(tekst);
   if (siv) polje.classList.add("nepromenjen"); // siv dok ga ne dirneš
 
+  let editorFokusiran = false;
+
   const dugmad = IKONE.map(([komanda, slovo, naslov]) => {
     const d = el("button", `editor-dugme ed-${komanda}`, slovo);
     d.type = "button";
     d.title = naslov;
     d.setAttribute("aria-label", naslov);
-    // mousedown sprečava da dugme "ukrade" selekciju iz polja
+    // Sačuvaj kursor/selekciju u editoru dok se klikne alatka.
     d.addEventListener("mousedown", (e) => e.preventDefault());
     d.addEventListener("click", () => {
       polje.focus();
       document.execCommand?.(komanda);
       osvezi();
+      requestAnimationFrame(osvezi);
     });
     alatke.append(d);
     return [komanda, d];
   });
 
+  function stanje(komanda) {
+    try { return document.queryCommandState?.(komanda) ?? false; }
+    catch { return false; }
+  }
+
   function osvezi() {
     dugmad.forEach(([komanda, d]) => {
-      let aktivno = false;
-      try { aktivno = document.queryCommandState?.(komanda) ?? false; } catch { /* nije bitno */ }
-      d.classList.toggle("aktivan", aktivno && polje.contains(document.getSelection()?.anchorNode ?? null));
+      d.classList.toggle("aktivan", editorFokusiran && stanje(komanda));
     });
   }
+
   const naSelekciji = () => {
     if (!polje.isConnected) { document.removeEventListener("selectionchange", naSelekciji); return; }
-    osvezi();
+    const selekcija = window.getSelection();
+    // Ne menjaj prikaz dok je kursor van ovog editora.
+    if (selekcija?.anchorNode && polje.contains(selekcija.anchorNode)) osvezi();
   };
   document.addEventListener("selectionchange", naSelekciji);
+  polje.addEventListener("focus", () => { editorFokusiran = true; osvezi(); });
+  polje.addEventListener("blur", () => { editorFokusiran = false; osvezi(); });
+  polje.addEventListener("keyup", osvezi);
+  polje.addEventListener("mouseup", osvezi);
+  polje.addEventListener("input", osvezi);
+
+  // Prečice se obrađuju na keydown-u: stanje dugmeta se promeni istog trenutka,
+  // a browserova komanda ostaje zadužena za formatiranje teksta koji se dalje unosi.
+  polje.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const mapa = { b: "bold", i: "italic", u: "underline" };
+    const komanda = mapa[e.key.toLowerCase()];
+    if (!komanda) return;
+    e.preventDefault();
+    document.execCommand?.(komanda);
+    osvezi();
+    requestAnimationFrame(osvezi);
+  });
 
   // lepljenje uvek kao običan tekst (da ne uđe tuđe formatiranje)
   polje.addEventListener("paste", (e) => {

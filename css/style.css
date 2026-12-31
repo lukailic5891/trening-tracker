@@ -30,7 +30,8 @@
 /* Bez ovoga atribut "hidden" prestaje da radi čim elementu damo display: flex/grid */
 [hidden] { display: none !important; }
 
-html { background: var(--pozadina); }
+html { background: var(--pozadina); color-scheme: only light; }
+html, body { background-color: #eef1f8; }
 
 body {
   margin: 0;
@@ -273,20 +274,14 @@ button { cursor: pointer; }
   gap: 14px;
   min-height: 210px;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  animation: kartica-ulaz 0.4s ease backwards;
 }
 .kartica-treninga:hover { transform: translateY(-4px); box-shadow: var(--senka-jaka); border-color: #9ec0fa; }
 .kartica-treninga:active { transform: translateY(-1px) scale(0.99); }
 
-/* kartice u listi ulaze jedna za drugom (blago) */
-@keyframes kartica-ulaz { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.mreza > :nth-child(2) { animation-delay: 0.04s; }
-.mreza > :nth-child(3) { animation-delay: 0.08s; }
-.mreza > :nth-child(4) { animation-delay: 0.12s; }
-.mreza > :nth-child(5) { animation-delay: 0.16s; }
-.mreza > :nth-child(6) { animation-delay: 0.20s; }
-.mreza > :nth-child(7) { animation-delay: 0.24s; }
-.mreza > :nth-child(n+8) { animation-delay: 0.28s; }
+/* Kartice ulaze redom, sa blagim pomeranjem i postepenim kašnjenjem koje zadaje JS. */
+@keyframes kartica-ulaz { from { opacity: 0; transform: translateY(13px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.mreza.lista-priprema { visibility: hidden; opacity: 0; }
+.kartica-treninga.kartica-ulaz { animation: kartica-ulaz .48s cubic-bezier(.2,.75,.25,1) both; }
 
 /* prvih par redova teksta, kao u beleškama na telefonu */
 .kartica-tekst {
@@ -614,43 +609,52 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 /* ===================== Kalendar ===================== */
 
 /* širina kalendara: povećaj broj (npr. 640px) za veće kvadratiće */
-.kalendar { --kal-sirina: 480px; width: min(100%, var(--kal-sirina)); margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+.kalendar { --kal-sirina: 640px; width: min(100%, var(--kal-sirina)); margin: 0 auto; display: flex; flex-direction: column; gap: 26px; }
 
 .kalendar-kontrole { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.kalendar-kontrole h3 { font-size: 1.25rem; font-weight: 700; }
+.kalendar-kontrole h3 { font-size: 1.4rem; font-weight: 750; letter-spacing: -.025em; }
 .kalendar-kontrole .dugme-sporedno { width: 42px; padding: 6px 0; font-size: 1.3rem; line-height: 1; }
 
-.kalendar-mreza { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.kal-dan-ime { text-align: center; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; color: #8590a3; padding-bottom: 4px; }
+.kalendar-mreza { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.kal-dan-ime { text-align: center; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.045em; color: #7c879b; padding: 2px 0 6px; }
 
 .kal-celija {
   aspect-ratio: 1;
   width: 100%;
   padding: 8px;
-  border-radius: 12px;
-  border: 1px solid #dde4ef;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(35, 50, 90, 0.05);
+  border-radius: 15px;
+  border: 1px solid #dce4f1;
+  background: linear-gradient(145deg, #ffffff 0%, #f7f9ff 100%);
+  box-shadow: 0 2px 5px rgba(35, 50, 90, 0.045), 0 7px 16px rgba(55, 80, 140, 0.045);
   text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-@keyframes celija-ulaz { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
-.kal-celija:hover { transform: translateY(-2px); border-color: #8fb6fa; box-shadow: var(--senka); }
-.kal-broj { font-weight: 600; font-size: 0.95rem; line-height: 1; }
+@keyframes kalendar-ulaz { from { opacity: 0; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
+.kalendar-mreza.kalendar-priprema { opacity: 1; }
+.kalendar-mreza.kalendar-ulaz { animation: kalendar-ulaz .72s cubic-bezier(.2,.75,.25,1) both; transform-origin: center top; }
+.kal-celija:hover { transform: translateY(-2px); border-color: #9bbcf5; box-shadow: 0 8px 20px rgba(59, 130, 246, .12); }
+.kal-broj { font-weight: 650; font-size: 1rem; line-height: 1; }
 .kal-oznaka { align-self: flex-end; font-size: 0.7rem; color: var(--tekst-prigusen); line-height: 1; }
 
-.kal-celija.s-zakazan   { background: linear-gradient(150deg, #fff6ea, #fde4c6); border-color: #f3bd83; }
-.kal-celija.s-odradjen  { background: linear-gradient(150deg, #e8f8ef, #cdeedd); border-color: #86d1ac; }
-.kal-celija.s-propusten { background: linear-gradient(150deg, #fdeaeb, #fad0d2); border-color: #eea1a4; }
+.kal-celija.s-zakazan   { background: linear-gradient(145deg, #fff8ed, #ffead2); border-color: #f0c18f; }
+.kal-celija.s-odradjen  { background: linear-gradient(145deg, #effbf4, #d8f3e4); border-color: #9bd8b5; }
+.kal-celija.s-propusten { background: linear-gradient(145deg, #fff1f1, #fbdcde); border-color: #eeb0b3; }
 
 /* prošli datumi su malo zatamljeni, ali oni sa statusom ostaju čitki */
 .kal-celija.proslo { opacity: 0.55; }
 .kal-celija.proslo.s-zakazan, .kal-celija.proslo.s-odradjen, .kal-celija.proslo.s-propusten { opacity: 0.85; }
 
-.kal-celija.danas { border: 2px solid var(--akcenat); padding: 7px; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14); }
+.kal-celija.danas { border: 2px solid var(--akcenat); padding: 7px; background: linear-gradient(145deg, #f1f6ff, #e6efff); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.13), 0 7px 18px rgba(59, 130, 246, .10); }
+/* Status ima prednost i na današnjem datumu: narandžasto / zeleno / crveno ostaje jasno vidljivo. */
+.kal-celija.danas.s-zakazan { background: linear-gradient(145deg, #fff5e5, #ffdfb8); border-color: #e99a42; box-shadow: 0 0 0 4px rgba(233,154,66,.16), 0 7px 18px rgba(233,154,66,.12); }
+.kal-celija.danas.s-odradjen { background: linear-gradient(145deg, #e8faef, #c9efd9); border-color: #55b77c; box-shadow: 0 0 0 4px rgba(85,183,124,.16), 0 7px 18px rgba(85,183,124,.12); }
+.kal-celija.danas.s-propusten { background: linear-gradient(145deg, #ffeded, #f8cfd2); border-color: #df777e; box-shadow: 0 0 0 4px rgba(223,119,126,.16), 0 7px 18px rgba(223,119,126,.12); }
+.kal-celija.proslo.s-zakazan { background: linear-gradient(145deg, #fff5e5, #ffdfb8); border-color: #e99a42; }
+.kal-celija.proslo.s-odradjen { background: linear-gradient(145deg, #e8faef, #c9efd9); border-color: #55b77c; }
+.kal-celija.proslo.s-propusten { background: linear-gradient(145deg, #ffeded, #f8cfd2); border-color: #df777e; }
 
 /* dok je kartica datuma otvorena: ostali datumi se smanje i nestanu */
 .iza-prozora .kal-celija { opacity: 0 !important; transform: scale(0.8) !important; pointer-events: none; }
@@ -811,10 +815,10 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 .beleske-omot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 14px; }
 .bocna-kartica {
   padding: 10px 22px;
-  border-radius: 12px;
-  border: 1px solid #dde4ef;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(35, 50, 90, 0.05);
+  border-radius: 15px;
+  border: 1px solid #dce4f1;
+  background: linear-gradient(145deg, #ffffff 0%, #f7f9ff 100%);
+  box-shadow: 0 2px 5px rgba(35, 50, 90, 0.045), 0 7px 16px rgba(55, 80, 140, 0.045);
   font-size: 0.9rem;
   color: var(--tekst-prigusen);
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
@@ -918,8 +922,9 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
   .zakazi-raspored .pil-d, .zakazi-raspored .kar-d { grid-column: 1; grid-row: auto; }
   .zakazi-raspored .pil-d { margin-top: 22px; }
   .zakazi-raspored .dan-kartica { min-height: 0; }
-  .kalendar-mreza { gap: 5px; }
-  .kal-celija { padding: 5px; border-radius: 9px; }
+  .kalendar { --kal-sirina: 640px; gap: 20px; }
+  .kalendar-mreza { gap: 6px; }
+  .kal-celija { padding: 6px; border-radius: 11px; }
   .kal-celija.danas { padding: 4px; }
 }
 

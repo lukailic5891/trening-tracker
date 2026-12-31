@@ -75,6 +75,7 @@ document.addEventListener("mousedown", (e) => {
 
 document.querySelector("#dugme-treninzi").addEventListener("click", () => {
   history.pushState({ treningTracker: "treninzi" }, "");
+  document.querySelector("#lista-treninga").classList.add("lista-priprema");
   prikaziEkran("ekran-treninzi");
   osveziListuTreninga();
 });

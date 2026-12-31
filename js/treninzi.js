@@ -115,19 +115,24 @@ export async function osveziListuTreninga() {
   kartice = [];
 
   if (treninzi.length === 0) {
+    lista.classList.remove("lista-priprema", "lista-ulaz");
     lista.append(el("p", "prazno", "Još nema treninga. Dodaj prvi dugmetom \"+ Novi trening\"."));
     return;
   }
 
   treninzi
     .sort((a, b) => a.broj - b.broj)
-    .forEach((t) => {
+    .forEach((t, indeks) => {
       const kartica = napraviKarticu(t);
+      kartica.style.animationDelay = `${indeks * 65}ms`;
+      kartica.classList.add("kartica-ulaz");
       kartice.push({ kartica, tekst: tekstZaPretragu(t) });
       lista.append(kartica);
     });
   lista.append(nemaRezultata);
   primeniPretragu(); // ako je nešto ukucano u pretragu, ostaje na snazi i posle osvežavanja
+  // Lista se otkriva tek kada su kartice spremne; svaka kartica ulazi redom.
+  lista.classList.remove("lista-priprema", "lista-ulaz");
 }
 
 function napraviKarticu(t) {

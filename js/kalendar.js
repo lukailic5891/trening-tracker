@@ -83,7 +83,7 @@ async function iscrtajMesec() {
       return;
     }
 
-    const celija = el("button", "kal-celija");
+    const celija = el("button", `kal-celija${iso < danas ? " proslo" : ""}${iso === danas ? " danas" : ""}`);
     celija.type = "button";
     celija.dataset.datum = iso;
     celija.append(el("span", "kal-broj", String(Number(iso.slice(8)))));
@@ -94,9 +94,6 @@ async function iscrtajMesec() {
       const trening = poId.get(termin.treningId);
       if (trening) celija.append(el("span", "kal-oznaka", `T${trening.broj}`));
     }
-    if (iso < danas) celija.classList.add("proslo");
-    if (iso === danas) celija.classList.add("danas");
-
     celija.addEventListener("click", () => otvoriDan(iso, celija));
     mreza.append(celija);
   });

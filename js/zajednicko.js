@@ -8,7 +8,7 @@ export const TAGOVI = [
   "zgib", "propadanje", "sklek", "ruski zgib", "piramida", "timer", "EMOM",
   "superset", "weighted", "neutralni zgib", "chinup", "deadstop", "AFAP", "krugovi", "sbd"
 ];
-export const OSNOVNI_TAGOVI = ["zgib", "propadanje", "sklek"]; // unapred izabrani
+export const OSNOVNI_TAGOVI = []; // tagovi nisu unapred izabrani
 
 export function naslovTreninga(t) {
   return t.naziv ? `Trening ${t.broj} - ${t.naziv}` : `Trening ${t.broj}`;

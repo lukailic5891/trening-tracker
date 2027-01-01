@@ -5,8 +5,10 @@ import { el } from "./ui.js";
 import { tekstEl } from "./tekst.js";
 
 export const TAGOVI = [
-  "zgib", "propadanje", "sklek", "ruski zgib", "piramida", "timer", "EMOM",
-  "superset", "weighted", "neutralni zgib", "chinup", "deadstop", "AFAP", "krugovi", "sbd", "čučanj"
+  // elementarne vežbe
+  "zgib", "propadanje", "sklek", "sbd", "chinup", "neutralni zgib", "ruski zgib", "deadstop zgib", "čučanj", "rdl",
+  // tipovi treninga
+  "piramida", "timer", "EMOM", "superset", "weighted", "AFAP", "krugovi",
 ];
 export const OSNOVNI_TAGOVI = []; // tagovi nisu unapred izabrani
 

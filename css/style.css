@@ -811,37 +811,82 @@ dialog.zatvara-se::backdrop { animation: bledo-nazad 0.2s ease forwards; }
 .jedna-kartica { width: min(100%, 560px); margin: 0 auto; }
 .kartica-naslov-red { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 
-/* dugme "Beleške" ispod leve kartice; tekst se otvara naniže */
-.beleske-omot { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 14px; }
-.bocna-kartica {
-  padding: 10px 22px;
-  border-radius: 15px;
-  border: 1px solid #dce4f1;
-  background: linear-gradient(145deg, #ffffff 0%, #f7f9ff 100%);
-  box-shadow: 0 2px 5px rgba(35, 50, 90, 0.045), 0 7px 16px rgba(55, 80, 140, 0.045);
-  font-size: 0.9rem;
-  color: var(--tekst-prigusen);
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+/* "Beleške": dugme koje se raširi u prozor sa tekstom (raste nagore preko kartice, pa ne menja visinu ekrana) */
+.beleske-omot { margin-top: 14px; }
+.beleske-okvir { position: relative; height: 46px; }
+.beleske-kutija {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: 100%;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 23px;
+  border: 1px solid #d9d4f7;
+  background: linear-gradient(145deg, #faf9ff 0%, #eeeaff 100%);
+  box-shadow: 0 2px 6px rgba(92, 78, 180, 0.07), 0 8px 18px rgba(92, 78, 180, 0.07);
+  transition: border-color .2s ease, box-shadow .2s ease, background .3s ease;
 }
-.bocna-kartica:hover, .bocna-kartica.aktivan { border-color: #8fb6fa; background: var(--akcenat-svetlo); color: #24489a; }
-.bocna-kartica:active { transform: scale(0.97); }
+.beleske-kutija:not(.otvoreno):hover { border-color: #b8aef5; box-shadow: 0 3px 8px rgba(92, 78, 180, 0.12), 0 10px 22px rgba(92, 78, 180, 0.10); }
+.beleske-kutija.otvoreno {
+  width: 100%;
+  height: var(--visina-otvorene);
+  border-radius: 18px;
+  border-color: #cfc8f5;
+  background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+  box-shadow: 0 10px 30px rgba(60, 50, 130, 0.18), 0 2px 6px rgba(60, 50, 130, 0.08);
+}
 
-.popup-beleska {
-  align-self: stretch;
-  max-height: 240px;
-  overflow: auto;
-  padding: 14px 18px;
-  background: var(--papir);
-  border: 1px solid var(--linija);
-  border-radius: 12px;
-  box-shadow: var(--senka);
-  transform-origin: top;
-  animation: iz-gore 0.22s ease;
+.beleske-glava {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px 0 8px;
+  background: transparent;
+  border: 0;
+  color: #4a3fa8;
+  font-weight: 650;
+  font-size: 0.92rem;
+  text-align: left;
+  white-space: nowrap;
 }
-.popup-beleska h5 { margin: 0 0 4px; font-size: 0.8rem; color: var(--tekst-prigusen); font-weight: 600; }
-.popup-beleska h5:not(:first-child) { margin-top: 12px; }
-.popup-beleska p { margin: 0; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-@keyframes iz-gore { from { opacity: 0; transform: scaleY(0.4); } to { opacity: 1; transform: scaleY(1); } }
+.beleske-kutija.otvoreno .beleske-glava { border-bottom: 1px solid #e6e2fa; }
+.beleske-ikona {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(139, 124, 246, 0.16);
+  color: #6f5fe0;
+  transition: transform .25s ease;
+}
+.beleske-glava:hover .beleske-ikona { transform: rotate(-8deg) scale(1.06); }
+.beleske-naslov { flex: 1; }
+.beleske-strelica { display: none; color: #8a80d6; }
+.beleske-kutija.otvoreno .beleske-strelica { display: inline-flex; }
+.beleske-glava:hover .beleske-strelica { color: #4a3fa8; }
+
+.beleske-telo { display: none; height: calc(var(--visina-otvorene, 46px) - 46px); overflow: auto; padding: 14px 18px 16px; }
+.beleske-kutija.otvoreno .beleske-telo { display: block; }
+.beleske-tekst {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--tekst);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.beleske-tekst::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #a898fb, #8bb4fa); }
+.beleske-tekst.prazno-beleska { color: var(--tekst-prigusen); font-style: italic; }
 
 /* tekst koji se menja: siv dok ga ne dirneš */
 .papir-unos {

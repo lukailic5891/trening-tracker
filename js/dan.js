@@ -255,24 +255,113 @@ function karticaProslogPuta(t, prosli) {
   kartica.append(el("h4", "", naslovTreninga(t)));
   kartica.append(tekstEl("div", "papir", prosli.tekst));
 
-  const popup = el("div", "popup-beleska");
-  popup.hidden = true;
-  popup.append(el("p", "", prosli.beleske || "Ništa nije upisano."));
-
-  const dugme = el("button", "bocna-kartica", "Beleške");
-  dugme.type = "button";
-  dugme.addEventListener("click", () => {
-    popup.hidden = !popup.hidden;
-    dugme.classList.toggle("aktivan", !popup.hidden);
-    if (!popup.hidden) popup.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); // da se vidi ceo tekst
-  });
-
   const omot = el("div", "beleske-omot bel-l");
-  omot.append(dugme, popup);
+  omot.append(napraviBeleske(prosli.beleske, kartica));
 
   const pil = pilula(naslovDatuma(prosli.datum));
   pil.classList.add("pil-l");
   return { pilula: pil, kartica, beleske: omot };
+}
+
+// Dugme "Beleške" koje se samo raširi u prozor sa tekstom (i nazad u dugme).
+// Prozor raste nagore preko kartice, pa ne menja visinu ekrana i ne pomera sredinu.
+const IKONA_BELESKE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20l-3-2-3 2-3-2-3 2V6.5a2 2 0 0 1 0-2z" transform="translate(0 0)"/><path d="M9 9h6M9 13h4"/></svg>';
+const IKONA_ZATVORI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+const VISINA_DUGMETA = 46;
+const TRAJANJE_BELESKE = 340;
+
+function napraviBeleske(tekst, kartica) {
+  const prazno = !tekst || !tekst.trim();
+  const kutija = el("div", "beleske-kutija");
+
+  const glava = el("button", "beleske-glava");
+  glava.type = "button";
+  glava.setAttribute("aria-expanded", "false");
+  const ikona = el("span", "beleske-ikona");
+  ikona.innerHTML = IKONA_BELESKE;
+  const strelica = el("span", "beleske-strelica");
+  strelica.innerHTML = IKONA_ZATVORI;
+  glava.append(ikona, el("span", "beleske-naslov", "Beleške"), strelica);
+
+  const telo = el("div", "beleske-telo");
+  telo.append(el("p", prazno ? "beleske-tekst prazno-beleska" : "beleske-tekst", prazno ? "Ništa nije upisano." : tekst));
+  telo.inert = true;
+  kutija.append(glava, telo);
+
+  const omot = el("div", "beleske-okvir");
+  omot.append(kutija);
+
+  let otvoreno = false;
+  let radi = false;
+  let sirinaZatvorene = 0;
+  const bezPokreta = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+  const izmeriZatvoreno = () => {
+    kutija.classList.remove("otvoreno");
+    kutija.style.width = "";
+    return kutija.offsetWidth;
+  };
+  // visina otvorenog prozora: sadržaj, ali najviše do vrha kartice iznad (nikad iznad nje)
+  const izmeriVisinu = () => {
+    const potrebno = VISINA_DUGMETA + telo.scrollHeight;
+    const najvise = Math.min(320, kartica.offsetHeight + VISINA_DUGMETA - 10);
+    return Math.max(VISINA_DUGMETA + 60, Math.min(potrebno, najvise));
+  };
+
+  async function prebaci() {
+    if (radi) return;
+    radi = true;
+    const cilj = !otvoreno;
+    if (cilj) {
+      sirinaZatvorene = izmeriZatvoreno();
+      const sirina = omot.clientWidth;
+      const visina = izmeriVisinu();
+      kutija.style.setProperty("--visina-otvorene", `${visina}px`);
+      kutija.classList.add("otvoreno");
+      telo.inert = false;
+      glava.setAttribute("aria-expanded", "true");
+      otvoreno = true;
+      if (!bezPokreta()) {
+        const a = kutija.animate(
+          [{ width: `${sirinaZatvorene}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" },
+           { width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" }],
+          { duration: TRAJANJE_BELESKE, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" },
+        );
+        telo.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+          { duration: 220, delay: 120, easing: "ease-out", fill: "backwards" });
+        try { await a.finished; } catch { /* prekinuto */ }
+      }
+    } else {
+      const sirina = kutija.offsetWidth;
+      const visina = kutija.offsetHeight;
+      telo.inert = true;
+      glava.setAttribute("aria-expanded", "false");
+      otvoreno = false;
+      if (!bezPokreta()) {
+        // tekst se utapa dok se prozor skuplja nazad u dugme
+        telo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in", fill: "forwards" });
+        const a = kutija.animate(
+          [{ width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" },
+           { width: `${izmeriZatvorenoBezPromene()}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" }],
+          { duration: TRAJANJE_BELESKE - 40, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)", fill: "forwards" },
+        );
+        try { await a.finished; } catch { /* prekinuto */ }
+        telo.getAnimations().forEach((x) => x.cancel());
+        kutija.classList.remove("otvoreno");
+        a.cancel();
+      } else {
+        kutija.classList.remove("otvoreno");
+      }
+    }
+    radi = false;
+  }
+  // širina dugmeta u zatvorenom stanju, bez dirkanja trenutnog izgleda
+  function izmeriZatvorenoBezPromene() {
+    return sirinaZatvorene || 120;
+  }
+
+  glava.addEventListener("click", prebaci);
+  return omot;
 }
 
 // ================= pregled zakazanog / odrađenog / propuštenog =================

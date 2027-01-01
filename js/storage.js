@@ -28,8 +28,15 @@ function greska(e) {
 
 // ----- treninzi (šabloni) -----
 
+// Tagovi koji su preimenovani: stariji treninzi u bazi se prikazuju pod novim imenom
+// (u bazi se promena upiše čim taj trening sledeći put sačuvaš).
+const PREIMENOVANI_TAGOVI = { "deadstop": "deadstop zgib", "Čučanj": "čučanj" };
+
 export async function ucitajTreninge() {
-  return citajSve(TRENINZI);
+  const lista = await citajSve(TRENINZI);
+  return lista.map((t) => (Array.isArray(t.tagovi)
+    ? { ...t, tagovi: t.tagovi.map((tag) => PREIMENOVANI_TAGOVI[tag] ?? tag) }
+    : t));
 }
 
 export async function sacuvajTrening(trening) {

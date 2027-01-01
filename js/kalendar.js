@@ -54,7 +54,7 @@ export function pokreniKalendar() {
 
   // klik na zatamnjenu pozadinu (van kartica) i taster Esc zatvaraju karticu (uz animaciju smanjivanja)
   // Pamtimo gde je klik POČEO, da kartica ne nestane kad selektuješ tekst i pustiš miš van nje.
-  const jeKartica = (e) => e.target.closest(".dan-kartica, .dan-panel, .dan-pilula, .popup-beleska, .bocna-kartica");
+  const jeKartica = (e) => e.target.closest(".dan-kartica, .dan-panel, .dan-pilula, .popup-beleska, .bocna-kartica, .beleske-kutija");
   let poceoVan = false;
   dijalogDan.addEventListener("pointerdown", (e) => { poceoVan = !jeKartica(e); });
   dijalogDan.addEventListener("click", (e) => {

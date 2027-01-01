@@ -256,7 +256,7 @@ function karticaProslogPuta(t, prosli) {
   kartica.append(tekstEl("div", "papir", prosli.tekst));
 
   const omot = el("div", "beleske-omot bel-l");
-  omot.append(napraviBeleske(prosli.beleske, kartica));
+  omot.append(napraviBeleske(prosli.beleske));
 
   const pil = pilula(naslovDatuma(prosli.datum));
   pil.classList.add("pil-l");
@@ -270,7 +270,7 @@ const IKONA_ZATVORI = '<svg viewBox="0 0 24 24" width="16" height="16" fill="non
 const VISINA_DUGMETA = 46;
 const TRAJANJE_BELESKE = 340;
 
-function napraviBeleske(tekst, kartica) {
+function napraviBeleske(tekst) {
   const prazno = !tekst || !tekst.trim();
   const kutija = el("div", "beleske-kutija");
 
@@ -295,69 +295,90 @@ function napraviBeleske(tekst, kartica) {
   let radi = false;
   let sirinaZatvorene = 0;
   const bezPokreta = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const naTelefonu = () => window.matchMedia?.("(max-width: 680px)").matches ?? false;
+  const KRIVA = "cubic-bezier(0.2, 0.85, 0.25, 1)";
 
-  const izmeriZatvoreno = () => {
-    kutija.classList.remove("otvoreno");
-    kutija.style.width = "";
-    return kutija.offsetWidth;
-  };
-  // visina otvorenog prozora: sadržaj, ali najviše do vrha kartice iznad (nikad iznad nje)
-  const izmeriVisinu = () => {
-    const potrebno = VISINA_DUGMETA + telo.scrollHeight;
-    const najvise = Math.min(320, kartica.offsetHeight + VISINA_DUGMETA - 10);
-    return Math.max(VISINA_DUGMETA + 60, Math.min(potrebno, najvise));
-  };
+  // Otvoreni prozor: širi se udesno (ispod obe kartice) i nadole, nikad preko kartice iznad.
+  // Na telefonu je široko koliko i kolona. Raspored raste zajedno sa prozorom beleški, a kako je
+  // prozor kartice centriran, kartice se glatko podignu i sve ostaje vidljivo; pri zatvaranju se vraća.
+  function izmeriOtvoreno() {
+    const telefon = naTelefonu();
+    let sirina = omot.clientWidth;
+    if (!telefon) {
+      const raspored = omot.closest(".zakazi-raspored");
+      const desno = raspored ? raspored.getBoundingClientRect().right : 0;
+      sirina = Math.max(sirina, Math.min(640, desno - omot.getBoundingClientRect().left));
+    }
+    // visina: ceo tekst (izmeren pri zadatoj širini), ali ne više nego što staje
+    kutija.style.setProperty("--sirina-otvorene", `${sirina}px`);
+    kutija.style.setProperty("--visina-otvorene", "auto");
+    kutija.style.setProperty("--visina-tela", "auto");
+    kutija.classList.add("otvoreno");
+    const prirodna = kutija.offsetHeight;
+    // Koliko staje: prozor kartice je centriran i visok najviše 94% ekrana, pa dok se beleške
+    // otvaraju, sve (kartice i beleške) glatko ide nagore, a prozor ostaje u potpunosti vidljiv.
+    const prozor = omot.closest("dialog");
+    const slobodno = telefon || !prozor
+      ? window.innerHeight * 0.62
+      : window.innerHeight * 0.94 - prozor.offsetHeight + VISINA_DUGMETA - 6;
+    const visina = Math.round(Math.max(VISINA_DUGMETA + 90, Math.min(prirodna, slobodno)));
+    kutija.style.setProperty("--visina-otvorene", `${visina}px`);
+    kutija.style.setProperty("--visina-tela", `${visina - VISINA_DUGMETA}px`);
+    return { sirina, visina, telefon };
+  }
 
   async function prebaci() {
     if (radi) return;
     radi = true;
-    const cilj = !otvoreno;
-    if (cilj) {
-      sirinaZatvorene = izmeriZatvoreno();
-      const sirina = omot.clientWidth;
-      const visina = izmeriVisinu();
-      kutija.style.setProperty("--visina-otvorene", `${visina}px`);
-      kutija.classList.add("otvoreno");
+    if (!otvoreno) {
+      kutija.classList.remove("otvoreno");
+      kutija.style.width = "";
+      sirinaZatvorene = kutija.offsetWidth;
+      const { sirina, visina, telefon } = izmeriOtvoreno();
       telo.inert = false;
       glava.setAttribute("aria-expanded", "true");
       otvoreno = true;
+      omot.style.height = `${visina}px`; // raspored raste (glatko), a prozor se sam ponovo centrira
       if (!bezPokreta()) {
-        const a = kutija.animate(
-          [{ width: `${sirinaZatvorene}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" },
-           { width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" }],
-          { duration: TRAJANJE_BELESKE, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)" },
-        );
+        const opcije = { duration: TRAJANJE_BELESKE, easing: KRIVA };
+        const animacije = [
+          kutija.animate(
+            [{ width: `${sirinaZatvorene}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" },
+             { width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" }], opcije),
+        ];
+        animacije.push(omot.animate([{ height: `${VISINA_DUGMETA}px` }, { height: `${visina}px` }], opcije));
         telo.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
-          { duration: 220, delay: 120, easing: "ease-out", fill: "backwards" });
-        try { await a.finished; } catch { /* prekinuto */ }
+          { duration: 240, delay: 130, easing: "ease-out", fill: "backwards" });
+        try { await Promise.all(animacije.map((a) => a.finished)); } catch { /* prekinuto */ }
       }
     } else {
       const sirina = kutija.offsetWidth;
       const visina = kutija.offsetHeight;
+      const omotVisina = omot.offsetHeight;
       telo.inert = true;
       glava.setAttribute("aria-expanded", "false");
       otvoreno = false;
       if (!bezPokreta()) {
         // tekst se utapa dok se prozor skuplja nazad u dugme
-        telo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-in", fill: "forwards" });
-        const a = kutija.animate(
-          [{ width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" },
-           { width: `${izmeriZatvorenoBezPromene()}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" }],
-          { duration: TRAJANJE_BELESKE - 40, easing: "cubic-bezier(0.2, 0.85, 0.25, 1)", fill: "forwards" },
-        );
-        try { await a.finished; } catch { /* prekinuto */ }
-        telo.getAnimations().forEach((x) => x.cancel());
+        telo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-in", fill: "forwards" });
+        const opcije = { duration: TRAJANJE_BELESKE - 40, easing: KRIVA, fill: "forwards" };
+        const animacije = [
+          kutija.animate(
+            [{ width: `${sirina}px`, height: `${visina}px`, borderRadius: "18px" },
+             { width: `${sirinaZatvorene}px`, height: `${VISINA_DUGMETA}px`, borderRadius: "23px" }], opcije),
+        ];
+        if (omot.style.height) animacije.push(omot.animate([{ height: `${omotVisina}px` }, { height: `${VISINA_DUGMETA}px` }], opcije));
+        try { await Promise.all(animacije.map((a) => a.finished)); } catch { /* prekinuto */ }
         kutija.classList.remove("otvoreno");
-        a.cancel();
+        omot.style.height = "";
+        telo.getAnimations().forEach((x) => x.cancel());
+        animacije.forEach((a) => a.cancel());
       } else {
         kutija.classList.remove("otvoreno");
+        omot.style.height = "";
       }
     }
     radi = false;
-  }
-  // širina dugmeta u zatvorenom stanju, bez dirkanja trenutnog izgleda
-  function izmeriZatvorenoBezPromene() {
-    return sirinaZatvorene || 120;
   }
 
   glava.addEventListener("click", prebaci);

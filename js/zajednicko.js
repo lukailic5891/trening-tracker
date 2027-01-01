@@ -6,7 +6,7 @@ import { tekstEl } from "./tekst.js";
 
 export const TAGOVI = [
   // elementarne vežbe
-  "zgib", "propadanje", "sklek", "sbd", "chinup", "neutralni zgib", "ruski zgib", "deadstop zgib", "čučanj", "rdl",
+  "zgib", "propadanje", "sklek", "sbd", "chinup", "ruski zgib", "neutralni zgib", "deadstop zgib", "čučanj", "rdl",
   // tipovi treninga
   "piramida", "timer", "EMOM", "superset", "weighted", "AFAP", "krugovi",
 ];
